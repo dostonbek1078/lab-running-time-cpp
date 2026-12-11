@@ -1,0 +1,8 @@
+Exercise 4 - Static vs dynamic array fill (average of 5 runs, us)
+sizeof(A) = 400000 bytes (always, no matter how many elements we use)
+       n      static     dynamic  dynamic bytes
+    1000         3.0         2.4           4000
+    5000        12.8        12.2          20000
+   10000        25.0        19.4          40000
+   50000       126.0       107.8         200000
+  100000       260.2       169.0         400000

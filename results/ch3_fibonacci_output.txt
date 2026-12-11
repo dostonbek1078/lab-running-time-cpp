@@ -1,0 +1,8 @@
+Challenge 3 - Fibonacci (average of 5 runs, microseconds)
+        n       recursive     iterative   F(n)
+       20            64.6           0.0   6765
+       25           669.2           0.0   75025
+       30          7431.8           0.0   832040
+       35         82396.2           0.0   9227465
+     1000         not run           2.8   817770325994397771  (overflowed)
+  1000000         not run        1539.8   -4249520595888827205  (overflowed)

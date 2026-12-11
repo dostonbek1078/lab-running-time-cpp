@@ -1,0 +1,6 @@
+Exercise 3 - Sum vs Bubble sort (microseconds, average of 5 runs)
+n =   1000   sum:      2.0 us   bubble:       1708.6 us   sorted correctly: yes
+n =   5000   sum:     11.6 us   bubble:      37271.6 us   sorted correctly: yes
+n =  10000   sum:     25.2 us   bubble:     147727.2 us   sorted correctly: yes
+n =  50000   sum:    130.4 us   bubble:    6201178.6 us   sorted correctly: yes
+n = 100000   sum:    263.2 us   bubble:   26502740.4 us   sorted correctly: yes

@@ -1,0 +1,21 @@
+Exercise 5 - vector push_back vs reserve (average of 5 runs, us)
+
+n = 1000  capacity jumps: 1 2 4 8 16 32 64 128 256 512 1024 
+  size: 1000  capacity: 1024  bytes (by capacity): 4096
+  push_back only: 38.0 us   reserve + push_back: 31.4 us
+
+n = 5000  capacity jumps: 1 2 4 8 16 32 64 128 256 512 1024 2048 4096 8192 
+  size: 5000  capacity: 8192  bytes (by capacity): 32768
+  push_back only: 187.8 us   reserve + push_back: 180.4 us
+
+n = 10000  capacity jumps: 1 2 4 8 16 32 64 128 256 512 1024 2048 4096 8192 16384 
+  size: 10000  capacity: 16384  bytes (by capacity): 65536
+  push_back only: 356.0 us   reserve + push_back: 350.2 us
+
+n = 50000  capacity jumps: 1 2 4 8 16 32 64 128 256 512 1024 2048 4096 8192 16384 32768 65536 
+  size: 50000  capacity: 65536  bytes (by capacity): 262144
+  push_back only: 1770.8 us   reserve + push_back: 1691.8 us
+
+n = 100000  capacity jumps: 1 2 4 8 16 32 64 128 256 512 1024 2048 4096 8192 16384 32768 65536 131072 
+  size: 100000  capacity: 131072  bytes (by capacity): 524288
+  push_back only: 3670.8 us   reserve + push_back: 3676.8 us

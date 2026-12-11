@@ -1,0 +1,8 @@
+Challenge 1 - Bubble sort vs std::sort (average of 5 runs, ms)
+       n   bubble (ms)  std::sort (ms)      ratio
+    1000         1.729           0.107       16.1x
+    5000        38.199           0.599       63.8x
+   10000       149.862           1.319      113.7x
+   20000       810.199           2.804      288.9x
+   50000      6246.442           7.439      839.7x
+  100000     26276.806          15.741     1669.4x
