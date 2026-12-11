@@ -1,0 +1,21 @@
+name: Unpack lab files
+on: push
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip archive and commit the files
+        run: |
+          if [ ! -f lab-running-time-cpp.zip ]; then echo "nothing to unpack"; exit 0; fi
+          mkdir -p /tmp/x
+          unzip -q lab-running-time-cpp.zip -d /tmp/x
+          git rm -q lab-running-time-cpp.zip
+          cp -r /tmp/x/lab-running-time-cpp/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add lab files: source code, results, charts and report"
+          git push
