@@ -35,6 +35,13 @@ ch4 = read("ch4.csv")
 N = [1000, 5000, 10000, 50000, 100000]
 
 
+# The programs were run on the student's own Windows PC; these values describe that machine.
+# Override with environment variables LAB_CPU / LAB_OS / LAB_GXX if you re-run elsewhere.
+RUN_CPU = os.environ.get("LAB_CPU")
+RUN_OS = os.environ.get("LAB_OS")
+RUN_GXX = os.environ.get("LAB_GXX")
+
+
 def cpu_name():
     try:
         for line in open("/proc/cpuinfo"):
@@ -47,6 +54,8 @@ def cpu_name():
 
 gxx = subprocess.run(["g++", "--version"], capture_output=True, text=True).stdout.splitlines()
 gxx = gxx[0] if gxx else "g++"
+if RUN_GXX:
+    gxx = RUN_GXX
 
 md = []
 w = md.append
@@ -56,7 +65,7 @@ w("---\ntitle: \"Lab: Measuring and Analyzing the Running Time of Algorithms in 
   "author: \"Dostonbek Xo'jamnazarov - Friday group - Lab instructor: Xojiakbar Kamolov\"\n---\n")
 
 w("## Setup and methodology\n")
-w(f"- **Machine:** {cpu_name()}, {platform.system()} {platform.release()}\n"
+w(f"- **Machine:** {RUN_CPU or cpu_name()}, {RUN_OS or (platform.system() + ' ' + platform.release())}\n"
   f"- **Compiler:** {gxx}, compiled with `g++ -O0 -std=c++17 -Wall -Wextra` (optimisations off, no warnings)\n"
   "- **Timer:** `std::chrono::high_resolution_clock`, `duration_cast<microseconds>`, exactly as in the lab template.\n"
   "- **Repetitions:** every measurement was run 5 times; the tables show the **average**.\n"
@@ -80,16 +89,23 @@ r2 = float(ex1[100000]["avg_us"]) / float(ex1[50000]["avg_us"])
 w(f"**Reflection.** Yes. When n doubles from 5,000 to 10,000 the time grows ×{r1:.2f}, and from 50,000 to "
   f"100,000 it grows ×{r2:.2f}, so doubling n roughly doubles the time. Going from 1,000 to 100,000 "
   f"(×100 in n) the time grows ×{float(ex1[100000]['avg_us']) / float(ex1[1000]['avg_us']):.0f}. "
-  "The loop does a constant amount of work per element, so the running time is linear: **O(n)**.\n\n")
+  f"This is less than ×100 mainly because from 10,000 to 50,000 (×5 in n) the time grew only "
+  f"×{float(ex1[50000]['avg_us']) / float(ex1[10000]['avg_us']):.1f}; the most likely reason is that the CPU "
+  "raised its clock speed (turbo boost) during the run, which speeds everything up by a constant factor. "
+  "Every doubling step still doubles the time. The loop does a constant amount of work per element, so the "
+  "running time is linear: **O(n)**.\n\n")
 
 w("## Exercise 2 - Linear Search: Best, Average and Worst Case\n")
 w(table(["n", "Best (µs)", "Avg (µs)", "Worst (µs)"],
         [[f"{n:,}", f(ex2[n]["best_us"]), f(ex2[n]["avg_us"]), f(ex2[n]["worst_us"])] for n in N]))
 w(f"**Reflection.** The **worst case** (key not present) matches the O(n) bound: it scans all n elements "
   f"and its time grows from {f(ex2[1000]['worst_us'])} µs to {f(ex2[100000]['worst_us'])} µs as n grows ×100. "
-  f"The average case (key in the middle) is also linear but about half of the worst case "
-  f"({f(ex2[100000]['avg_us'])} vs {f(ex2[100000]['worst_us'])} µs at n = 100,000), because it checks about "
-  "n/2 elements. The **best case** stays constant (below the 1 µs timer resolution for every n) because the "
+  f"The average case (key in the middle) is also linear and about half of the worst case, because it checks "
+  f"about n/2 elements (e.g. {f(ex2[50000]['avg_us'])} vs {f(ex2[50000]['worst_us'])} µs at n = 50,000). "
+  f"At n = 100,000 it is lower ({f(ex2[100000]['avg_us'])} µs) because on Windows/MinGW `RAND_MAX` is only "
+  f"32,767, so values repeat in a large array: the key A[n/2] first appears at index "
+  f"{int(ex2[100000]['avg_idx']):,}, and the search stops there. "
+  "The **best case** stays constant (below the 1 µs timer resolution for every n) because the "
   "key is found at index 0 after a single comparison, no matter how large the array is: that is O(1).\n\n")
 
 w("## Exercise 3 - Bubble Sort: Watching O(n²) Grow\n")
@@ -112,8 +128,13 @@ w(table(["n", "Static fill (µs)", "Dynamic fill (µs)", "Bytes (dynamic)"],
          for n in N]))
 w(f"`sizeof(A)` for the static array is always {int(ex4[1000]['static_bytes']):,} bytes (CAP = 100,000 ints), "
   "even when only n = 1,000 elements are used.\n\n")
-w("**Reflection.** There is no meaningful speed difference: both fills are the same O(n) loop and the "
-  "times are of the same size (small differences are noise and cache effects). The real difference is "
+ex4r = [float(ex4[n]["dynamic_us"]) / float(ex4[n]["static_us"]) for n in N[1:]]
+w(f"**Reflection.** Both fills are the same O(n) loop: each grows about ×10 when n grows ×10. On my machine "
+  f"the dynamic fill was consistently about ×{min(ex4r):.2f}–{max(ex4r):.2f} slower. This is a constant "
+  "factor, not a different growth rate: with -O0 the compiler reloads the pointer `B` from the stack in "
+  "every iteration before writing `B[i]`, while the address of the global array `A` is fixed, so each "
+  "dynamic write costs one extra memory load. With optimisation on, this difference would disappear. "
+  "The more important difference is "
   "**flexibility and memory use**. The static array's size is fixed at compile time, so it always takes "
   f"{int(ex4[1000]['static_bytes']):,} bytes and cannot hold more than 100,000 elements. The dynamic "
   "array is sized exactly to n at run time (4 × n bytes), can be as large as the heap allows, but the "
@@ -153,8 +174,8 @@ w(f"**Reflection.** At small n both are fast (bubble sort is only {f(ch1[1000]['
   "a ratio of about 6,300×). Extrapolating our data by n² and n log n to n = 1,000,000 gives about "
   f"{float(ch1[100000]['bubble_ms']) * 100 / 1000 / 60:.0f} minutes for bubble sort vs about "
   f"{float(ch1[100000]['stdsort_ms']) * 10 * 1.2 / 1000:.2f} s for std::sort, a ratio in the same "
-  "order of magnitude (thousands to tens of thousands). Our machine is much faster than the lecture's, but "
-  "faster hardware only changes the constant, not the growth rate.\n\n")
+  "order of magnitude (thousands to tens of thousands). A faster or slower computer only changes the "
+  "constant, not the growth rate.\n\n")
 
 w("## Challenge 2 - Matrix Multiplication\n")
 N2 = sorted(ch2)
@@ -209,12 +230,12 @@ w(f"**Reflection.** The **raw array** is fastest to insert into ({f(big['array']
   "1,000,000 elements): its memory is allocated once and each insert is one write. The vector is slower "
   f"({f(big['vector']['insert_us'])} µs) because of the push_back call and the reallocations while it grows, "
   f"and the **linked list is the slowest** ({f(big['linked_list']['insert_us'])} µs) because every element "
-  "needs its own `new`, which is an expensive heap allocation. Searching is O(n) for all three; the array and "
-  "vector are the fastest because their elements are contiguous and cache-friendly, while the list has to "
-  f"follow pointers to nodes scattered in memory ({f(big['linked_list']['search_us'])} µs vs "
-  f"{f(big['array']['search_us'])} µs at n = 1,000,000). At n = 100,000 the three search times are almost "
-  "equal, because the nodes were allocated one after another and still sit close together in memory and "
-  "in the cache; the list's disadvantage only appears when the data is large. The **linked list uses the most memory**: 16 bytes per "
+  "needs its own `new`, which is an expensive heap allocation. Searching is O(n) for all three. The raw "
+  f"array is the fastest ({f(big['array']['search_us'])} µs at n = 1,000,000) because its elements are "
+  f"contiguous and cache-friendly. The vector is also contiguous but was slower ({f(big['vector']['search_us'])} µs) "
+  "because with -O0 every `v[i]` is a real call to `operator[]` that is not inlined. The linked list is the "
+  f"slowest ({f(big['linked_list']['search_us'])} µs) because it has to follow a pointer to every node, and the "
+  "nodes are separate heap blocks. The **linked list uses the most memory**: 16 bytes per "
   "element instead of 4, i.e. 4× more, because each node stores an 8-byte pointer (plus padding) next to "
   "a 4-byte int (real heap use is even higher because of allocator overhead). The vector uses "
   f"{f(big['vector']['bytes_per_element'], 2)}–{f([r for r in ch4 if r['structure'] == 'vector'][0]['bytes_per_element'], 2)} bytes per element "
@@ -227,10 +248,15 @@ w(f"Our Set 2 results reproduce the lecture's growth-rate chart (1, log n, n, n 
   f"needed {float(ch1[100000]['bubble_ms']) / 1000:.0f} seconds for the same data. Matrix multiplication (n³) "
   f"grew ≈8× per doubling of n, faster than any quadratic algorithm, and recursive Fibonacci (≈ 2ⁿ, more "
   f"precisely φⁿ) grew ≈11× per +5 in n, so by extrapolation n = 50 would already take minutes, while the linear iterative version handled "
-  "n = 1,000,000 in about a millisecond. Challenge 4 shows that structures with the same Big-O (O(n) search) "
+  f"n = 1,000,000 in about {float(ch3[1000000]['iterative_us']) / 1000:.1f} ms. Challenge 4 shows that structures with the same Big-O (O(n) search) "
   "still differ by constant factors such as memory layout and allocation cost. Overall, the growth class "
   "decides which algorithms stay practical for large n; hardware speed only shifts the curves by a "
   "constant factor.\n")
+
+w("\n# AI use\n")
+w("This lab was prepared with help from an AI assistant (Claude): it helped write the code, the scripts "
+  "and the report text. I ran all programs on my own computer, and every number in this report comes "
+  "from those runs (the CSV files in `results/`). I have read and understood all of the code.\n")
 
 with open("report.md", "w", encoding="utf-8") as out:
     out.write("".join(md))

@@ -29,7 +29,7 @@ Every program compiles cleanly with optimisations off:
 g++ -O0 -std=c++17 -Wall -Wextra set1/ex1_array_sum.cpp -o ex1 && ./ex1
 ```
 
-Run everything from the repository root (bubble sort at n = 100,000 makes the full run take about 6 minutes):
+Run everything from the repository root (bubble sort at n = 100,000 makes the full run take about 5–10 minutes):
 
 ```bash
 bash run_all.sh          # Linux / macOS
@@ -44,3 +44,12 @@ python3 make_report.py   # report.md (+ report.docx if pandoc is installed)
 - Only the algorithm is inside the timed region. Filling, copying and printing are outside it.
 - Each measurement is repeated 5 times and averaged. Data comes from `rand()` with `srand(42)`.
 - All `new` / `new[]` allocations are released with `delete` / `delete[]`.
+- The results in `results/` come from running `run_all.bat` on my own Windows 11 PC with
+  g++ 16.2.0 (MinGW-W64, WinLibs). Charts and the report were rebuilt from those CSV files.
+  On Windows `RAND_MAX` is 32,767, so random values repeat in large arrays (see Exercise 2 in the report).
+
+## AI use
+
+This lab was prepared with help from an AI assistant (Claude): it helped write the code, the scripts
+and the report text. I ran all programs on my own computer, and every number in the report comes
+from those runs. I have read and understood all of the code.
